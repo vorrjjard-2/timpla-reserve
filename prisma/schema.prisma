@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  hashedPassword String
+  role           String   @default("admin")
+  createdAt      DateTime @default(now())
+}
+
+model Table {
+  id         String      @id @default(cuid())
+  label      String      @unique
+  sortOrder  Int         @default(0)
+  seats      Seat[]
+  slotTables SlotTable[]
+}
+
+model Seat {
+  id               String            @id @default(cuid())
+  tableId          String
+  table            Table             @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  label            String
+  sortOrder        Int               @default(0)
+  reservationSeats ReservationSeat[]
+
+  @@unique([tableId, label])
+}
+
+model OpenDate {
+  id    String  @id @default(cuid())
+  date  String  @unique // Manila calendar date, YYYY-MM-DD
+  notes String?
+  slots Slot[]
+}
+
+model Slot {
+  id           String        @id @default(cuid())
+  openDateId   String
+  openDate     OpenDate      @relation(fields: [openDateId], references: [id], onDelete: Cascade)
+  time         String // Manila wall-clock time, HH:mm
+  startsAt     DateTime // same instant in UTC
+  tables       SlotTable[]
+  reservations Reservation[]
+  seatsTaken   ReservationSeat[]
+
+  @@unique([openDateId, time])
+}
+
+// Which tables (and therefore their seats) are open for a given slot.
+model SlotTable {
+  slotId  String
+  slot    Slot   @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  tableId String
+  table   Table  @relation(fields: [tableId], references: [id], onDelete: Cascade)
+
+  @@id([slotId, tableId])
+}
+
+model Reservation {
+  id         String            @id @default(cuid())
+  code       String            @unique
+  slotId     String
+  slot       Slot              @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  guestName  String
+  contact    String
+  status     String            @default("confirmed") // confirmed | cancelled
+  seatLabels String // snapshot, e.g. "Table 1 A1, Table 1 A2" — survives cancellation
+  createdAt  DateTime          @default(now())
+  seats      ReservationSeat[]
+}
+
+model ReservationSeat {
+  id            String      @id @default(cuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  seatId        String
+  seat          Seat        @relation(fields: [seatId], references: [id])
+  slotId        String
+  slot          Slot        @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  // The concurrency guarantee: one booking per seat per slot, enforced by the DB.
+  @@unique([slotId, seatId])
+}
