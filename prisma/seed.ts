@@ -4,20 +4,20 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = (process.env.ADMIN_EMAIL ?? "admin@example.com").toLowerCase();
+  const username = (process.env.ADMIN_USERNAME ?? "admin").toLowerCase();
   const password = process.env.ADMIN_PASSWORD ?? "admin123";
   const name = process.env.ADMIN_NAME ?? "Admin";
 
   const hashedPassword = await bcrypt.hash(password, 12);
   await prisma.user.upsert({
-    where: { email },
-    create: { email, name, hashedPassword, role: "admin" },
+    where: { username },
+    create: { username, name, hashedPassword, role: "admin" },
     update: {}, // never overwrite an existing user's password on reseed
   });
-  console.log(`Admin user ready: ${email}`);
+  console.log(`Admin user ready: ${username}`);
   if (!process.env.ADMIN_PASSWORD) {
     console.log(
-      "  (using default password 'admin123' — set ADMIN_EMAIL/ADMIN_PASSWORD env vars for production)"
+      "  (using default password 'admin123' — set ADMIN_USERNAME/ADMIN_PASSWORD env vars for production)"
     );
   }
 

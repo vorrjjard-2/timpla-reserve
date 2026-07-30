@@ -41,7 +41,7 @@ npm install
 npx prisma migrate deploy   # applies prisma/migrations/0_init
 
 # 3. Seed the first admin user + default tables
-ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=yourpassword npm run db:seed
+ADMIN_USERNAME=yourname ADMIN_PASSWORD=yourpassword npm run db:seed
 
 # 4. Run
 npm run dev
@@ -50,7 +50,7 @@ npm run dev
 - Public booking page: http://localhost:3000
 - Admin dashboard: http://localhost:3000/admin (redirects to `/login`)
 
-Seeding defaults to `admin@example.com` / `admin123` if `ADMIN_EMAIL` /
+Seeding defaults to `admin` / `admin123` if `ADMIN_USERNAME` /
 `ADMIN_PASSWORD` are not set — fine locally, never in production. Re-running
 the seed never overwrites an existing user's password.
 
@@ -66,14 +66,14 @@ the seed never overwrites an existing user's password.
    `DATABASE_URL` pointed at production):
    ```bash
    npx prisma migrate deploy
-   ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run db:seed
+   ADMIN_USERNAME=... ADMIN_PASSWORD=... npm run db:seed
    ```
 
 ## Data model
 
 | Model             | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
-| `User`            | Admin logins (email, bcrypt hash, role)                        |
+| `User`            | Admin logins (username, bcrypt hash, role)                     |
 | `Table` / `Seat`  | Physical tables and their labeled seats                        |
 | `OpenDate`        | A Manila calendar date open for booking (`YYYY-MM-DD`)         |
 | `Slot`            | A time on an open date (`HH:mm` Manila + UTC `startsAt`)       |

@@ -34,7 +34,7 @@ export default async function AdminLayout({
           ))}
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-meta text-stone-500 sm:inline">
-              {session.user.email}
+              {(session.user as { username?: string }).username}
             </span>
             <form
               action={async () => {

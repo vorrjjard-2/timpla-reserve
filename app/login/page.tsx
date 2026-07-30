@@ -9,7 +9,7 @@ async function login(formData: FormData) {
   "use server";
   try {
     await signIn("credentials", {
-      email: formData.get("email"),
+      username: formData.get("username"),
       password: formData.get("password"),
       redirectTo: "/admin",
     });
@@ -44,17 +44,19 @@ export default async function LoginPage({
             role="alert"
             className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-body-sm text-red-700"
           >
-            Invalid email or password.
+            Invalid username or password.
           </p>
         )}
 
         <label className="mt-5 block text-label font-medium text-stone-700">
-          Email
+          Username
           <input
-            type="email"
-            name="email"
+            type="text"
+            name="username"
             required
-            autoComplete="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             className={`mt-1 w-full ${inputCls}`}
           />
         </label>
