@@ -1,6 +1,7 @@
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
+import { inputCls, primaryBtnCls } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -33,43 +34,43 @@ export default async function LoginPage({
         action={login}
         className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-8 shadow-sm"
       >
-        <h1 className="text-xl font-bold text-stone-900">Admin sign in</h1>
-        <p className="mt-1 text-sm text-stone-500">
+        <h1 className="text-title font-bold text-stone-900">Admin sign in</h1>
+        <p className="mt-1 text-body-sm text-stone-500">
           Staff access for managing dates and reservations.
         </p>
 
         {error && (
-          <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-body-sm text-red-700"
+          >
             Invalid email or password.
           </p>
         )}
 
-        <label className="mt-5 block text-sm font-medium text-stone-700">
+        <label className="mt-5 block text-label font-medium text-stone-700">
           Email
           <input
             type="email"
             name="email"
             required
             autoComplete="email"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className={`mt-1 w-full ${inputCls}`}
           />
         </label>
 
-        <label className="mt-3 block text-sm font-medium text-stone-700">
+        <label className="mt-3 block text-label font-medium text-stone-700">
           Password
           <input
             type="password"
             name="password"
             required
             autoComplete="current-password"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            className={`mt-1 w-full ${inputCls}`}
           />
         </label>
 
-        <button
-          type="submit"
-          className="mt-5 w-full rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700"
-        >
+        <button type="submit" className={`mt-5 w-full ${primaryBtnCls}`}>
           Sign in
         </button>
       </form>

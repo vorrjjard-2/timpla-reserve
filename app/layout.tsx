@@ -15,10 +15,13 @@ const geistMono = Geist_Mono({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  // The wordmark is set in italic — load the real italic so the browser never
+  // synthesises a slant, which a high-contrast face like Playfair cannot take.
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
-  title: "Nathan Reserve — Private Dining",
+  title: "timpla — Private Dining",
   description: "Reserve your exact seats for our private dining nights.",
 };
 

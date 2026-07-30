@@ -6,22 +6,69 @@
   --font-serif: var(--font-playfair);
 }
 
+/* ---------- Type roles ----------
+   Named by job, not by size, so the same role stays identical across screens.
+   Playfair (serif) carries guest-facing headings; Geist (sans) carries every
+   interface role; Geist Mono is reserved for booking codes. */
+
 @theme {
-  --color-gold: #c9a96a;
-  --color-gold-bright: #e3c887;
-  --color-ink: #0d0b09;
+  /* Guest page titles. Fluid, so no breakpoint jump is needed. */
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+
+  /* Guest headings that carry real content — a date, a confirmation. */
+  --text-headline: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.015em;
+
+  /* Card headings and admin page titles. */
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.01em;
+
+  /* Section headings inside a card. */
+  --text-subtitle: 1.125rem;
+  --text-subtitle--line-height: 1.35;
+
+  /* Body. 16px is the reading floor and also stops iOS Safari zooming the
+     viewport when an input takes focus. */
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+
+  /* Dense admin rows, where scanning beats reading. */
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+
+  /* Form labels and column headers. */
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+
+  /* Timestamps, counts, helper text. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+
+  /* Uppercase status chips; tracking opens the caps back up. */
+  --text-badge: 0.6875rem;
+  --text-badge--line-height: 1.45;
+  --text-badge--letter-spacing: 0.06em;
+
+  /* Booking codes: spaced for reading aloud and transcribing. */
+  --text-code: 1.125rem;
+  --text-code--line-height: 1.2;
+  --text-code--letter-spacing: 0.18em;
 }
 
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* ---------- animations ---------- */
+/* Single page-entrance animation for guest pages. */
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -29,95 +76,53 @@ body {
   }
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes gold-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(201, 169, 106, 0.45);
-  }
-  50% {
-    box-shadow: 0 0 0 7px rgba(201, 169, 106, 0);
-  }
-}
-
-@keyframes hairline-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes stroke-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .animate-fade-up {
-  animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-in {
-  animation: fade-in 1.1s ease both;
-}
-
-.animate-scale-in {
-  animation: scale-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-hairline {
-  transform-origin: center;
-  animation: hairline-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
-}
-
-.seat-selected {
-  animation: gold-pulse 2.2s ease-in-out infinite;
-}
-
-.draw-stroke {
-  stroke-dasharray: 80;
-  stroke-dashoffset: 80;
-  animation: stroke-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards;
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up,
-  .animate-fade-in,
-  .animate-scale-in,
-  .animate-hairline,
-  .seat-selected,
-  .draw-stroke {
+  .animate-fade-up {
     animation: none;
-    stroke-dashoffset: 0;
   }
 }
 
-/* ---------- fine-dining page chrome ---------- */
+/* ---------- Print ----------
+   The door sheet is the only surface meant for paper. Venue printers are often
+   black-and-white, so the sheet must survive with no colour at all. */
 
-.dining-page {
-  background-color: var(--color-ink);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201, 169, 106, 0.13), transparent 65%),
-    radial-gradient(ellipse 60% 40% at 85% 110%, rgba(201, 169, 106, 0.06), transparent 60%);
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+
+  /* Entrance motion has no meaning on paper and can print mid-fade. */
+  .animate-fade-up {
+    animation: none;
+  }
+
+  /* Let long sheets flow across pages without orphaned headings. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  li {
+    break-inside: avoid;
+  }
 }

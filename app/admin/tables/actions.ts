@@ -41,7 +41,7 @@ export async function createTable(formData: FormData): Promise<ActionResult> {
     }
     throw e;
   }
-  revalidatePath("/admin/tables");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -58,7 +58,7 @@ export async function renameTable(formData: FormData): Promise<ActionResult> {
     }
     throw e;
   }
-  revalidatePath("/admin/tables");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -94,7 +94,7 @@ export async function addSeats(formData: FormData): Promise<ActionResult> {
       sortOrder: startOrder + i,
     })),
   });
-  revalidatePath("/admin/tables");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -108,7 +108,7 @@ export async function deleteSeat(formData: FormData): Promise<ActionResult> {
     );
   }
   await prisma.seat.delete({ where: { id: seatId } });
-  revalidatePath("/admin/tables");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -124,6 +124,6 @@ export async function deleteTable(formData: FormData): Promise<ActionResult> {
     );
   }
   await prisma.table.delete({ where: { id: tableId } });
-  revalidatePath("/admin/tables");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

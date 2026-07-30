@@ -1,5 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import ActionForm from "@/components/ActionForm";
+import { XIcon } from "@/components/icons";
+import {
+  inputCls,
+  primaryBtnCls,
+  smallBtnCls,
+  dangerBtnCls,
+  focusRing,
+} from "@/lib/ui";
 import {
   createTable,
   renameTable,
@@ -9,11 +17,6 @@ import {
 } from "@/app/admin/tables/actions";
 
 export const dynamic = "force-dynamic";
-
-const inputCls =
-  "rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
-const buttonCls =
-  "rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:opacity-40";
 
 export default async function TablesPage() {
   const tables = await prisma.table.findMany({
@@ -28,19 +31,18 @@ export default async function TablesPage() {
 
   return (
     <main>
-      <h1 className="text-2xl font-bold text-stone-900">Tables &amp; Seats</h1>
-      <p className="mt-1 text-sm text-stone-500">
-        Configure the tables and their labeled seats. These are the seats guests
-        pick from on the booking page.
+      <h1 className="text-title font-bold text-stone-900">Tables &amp; Seats</h1>
+      <p className="mt-1 text-body-sm text-stone-500">
+        The tables and labeled seats guests pick from on the booking page.
       </p>
 
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-stone-900">Add a table</h2>
+        <h2 className="text-subtitle font-semibold text-stone-900">Add a table</h2>
         <ActionForm
           action={createTable}
           className="mt-3 flex flex-wrap items-end gap-3"
         >
-          <label className="text-sm font-medium text-stone-700">
+          <label className="text-label font-medium text-stone-700">
             Table label
             <input
               name="label"
@@ -49,7 +51,7 @@ export default async function TablesPage() {
               className={`mt-1 block ${inputCls}`}
             />
           </label>
-          <label className="text-sm font-medium text-stone-700">
+          <label className="text-label font-medium text-stone-700">
             Seats (e.g. A1-A10 or A1, A2, A3)
             <input
               name="seatSpec"
@@ -57,13 +59,19 @@ export default async function TablesPage() {
               className={`mt-1 block w-56 ${inputCls}`}
             />
           </label>
-          <button type="submit" className={buttonCls}>
+          <button type="submit" className={primaryBtnCls}>
             Add table
           </button>
         </ActionForm>
       </section>
 
       <div className="mt-6 space-y-5">
+        {tables.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-body-sm text-stone-500">
+            No tables yet. Add one above and guests will be able to pick its
+            seats.
+          </p>
+        )}
         {tables.map((table) => (
           <section
             key={table.id}
@@ -78,10 +86,7 @@ export default async function TablesPage() {
                   required
                   className={`w-40 font-semibold ${inputCls}`}
                 />
-                <button
-                  type="submit"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100"
-                >
+                <button type="submit" className={smallBtnCls}>
                   Rename
                 </button>
               </ActionForm>
@@ -90,10 +95,7 @@ export default async function TablesPage() {
                 confirmMessage={`Delete ${table.label} and all its seats?`}
               >
                 <input type="hidden" name="tableId" value={table.id} />
-                <button
-                  type="submit"
-                  className="rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
-                >
+                <button type="submit" className={dangerBtnCls}>
                   Delete table
                 </button>
               </ActionForm>
@@ -101,7 +103,7 @@ export default async function TablesPage() {
 
             <div className="mt-4 flex flex-wrap gap-2">
               {table.seats.length === 0 && (
-                <span className="text-sm text-stone-400">No seats yet.</span>
+                <span className="text-body-sm text-stone-500">No seats yet.</span>
               )}
               {table.seats.map((seat) => (
                 <ActionForm
@@ -111,22 +113,31 @@ export default async function TablesPage() {
                   className="group"
                 >
                   <input type="hidden" name="seatId" value={seat.id} />
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-sm font-medium text-stone-700">
+                  {/* A booked seat is marked by colour, weight, and text, so the
+                      state survives greyscale and screen readers alike. */}
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-body-sm font-medium tabular-nums ${
+                      seat._count.reservationSeats > 0
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                        : "border-stone-300 bg-stone-50 text-stone-700"
+                    }`}
+                  >
                     {seat.label}
                     {seat._count.reservationSeats > 0 && (
-                      <span
-                        className="text-[10px] text-emerald-600"
-                        title="Has reservations"
-                      >
-                        ●
+                      <span className="text-badge font-semibold uppercase">
+                        booked
                       </span>
                     )}
                     <button
                       type="submit"
-                      className="ml-1 text-stone-400 hover:text-red-600"
+                      className={`ml-0.5 inline-flex size-6 items-center justify-center rounded transition-colors ${focusRing} ${
+                        seat._count.reservationSeats > 0
+                          ? "text-emerald-700 hover:bg-red-50 hover:text-red-700"
+                          : "text-stone-500 hover:bg-red-50 hover:text-red-700"
+                      }`}
                       aria-label={`Delete seat ${seat.label}`}
                     >
-                      ×
+                      <XIcon className="size-3.5" />
                     </button>
                   </span>
                 </ActionForm>
@@ -138,7 +149,7 @@ export default async function TablesPage() {
               className="mt-4 flex flex-wrap items-end gap-3"
             >
               <input type="hidden" name="tableId" value={table.id} />
-              <label className="text-sm font-medium text-stone-700">
+              <label className="text-label font-medium text-stone-700">
                 Add seats
                 <input
                   name="seatSpec"
@@ -147,10 +158,7 @@ export default async function TablesPage() {
                   className={`mt-1 block w-44 ${inputCls}`}
                 />
               </label>
-              <button
-                type="submit"
-                className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100"
-              >
+              <button type="submit" className={smallBtnCls}>
                 Add
               </button>
             </ActionForm>

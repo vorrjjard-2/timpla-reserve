@@ -1,241 +1,204 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import ActionForm from "@/components/ActionForm";
-import { formatDateLong, formatTime, manilaToday } from "@/lib/time";
+import { ChevronRightIcon } from "@/components/icons";
+import { formatDateLong, manilaToday } from "@/lib/time";
 import {
-  createOpenDate,
-  updateNotes,
-  deleteOpenDate,
-  createSlot,
-  updateSlotTables,
-  deleteSlot,
-} from "@/app/admin/dates/actions";
+  inputCls,
+  primaryBtnCls,
+  dangerBtnCls,
+  focusRing,
+  occupancy,
+} from "@/lib/ui";
+import { createOpenDate, deleteOpenDate } from "@/app/admin/dates/actions";
 
 export const dynamic = "force-dynamic";
 
-const inputCls =
-  "rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
-const smallBtnCls =
-  "rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100";
-const dangerBtnCls =
-  "rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50";
-
 export default async function DatesPage() {
-  const [dates, tables] = await Promise.all([
-    prisma.openDate.findMany({
-      orderBy: { date: "asc" },
-      where: { date: { gte: manilaToday() } },
-      include: {
-        slots: {
-          orderBy: { time: "asc" },
-          include: {
-            tables: true,
-            _count: { select: { seatsTaken: true } },
-            reservations: {
-              where: { status: "confirmed" },
-              select: { id: true },
+  const today = manilaToday();
+
+  // Only upcoming dates are managed here; past dates stay readable on the
+  // dashboard, where history belongs.
+  const dates = await prisma.openDate.findMany({
+    orderBy: { date: "asc" },
+    where: { date: { gte: today } },
+    include: {
+      slots: {
+        include: {
+          _count: { select: { seatsTaken: true } },
+          tables: {
+            include: {
+              table: { include: { _count: { select: { seats: true } } } },
             },
           },
+          reservations: { where: { status: "confirmed" }, select: { id: true } },
         },
       },
-    }),
-    prisma.table.findMany({
-      orderBy: [{ sortOrder: "asc" }, { label: "asc" }],
-      include: { _count: { select: { seats: true } } },
-    }),
-  ]);
+    },
+  });
+
+  const rows = dates.map((d) => ({
+    id: d.id,
+    date: d.date,
+    notes: d.notes,
+    seatings: d.slots.length,
+    capacity: d.slots.reduce(
+      (n, s) => n + s.tables.reduce((m, st) => m + st.table._count.seats, 0),
+      0
+    ),
+    taken: d.slots.reduce((n, s) => n + s._count.seatsTaken, 0),
+    reservations: d.slots.reduce((n, s) => n + s.reservations.length, 0),
+  }));
 
   return (
     <main>
-      <h1 className="text-2xl font-bold text-stone-900">Dates &amp; Slots</h1>
-      <p className="mt-1 text-sm text-stone-500">
-        Open dates for booking, add time slots, and choose which tables are
-        available per slot. Times are Philippine Time.
+      <h1 className="text-title font-bold text-stone-900">
+        Dates &amp; Seatings
+      </h1>
+      <p className="mt-1 text-body-sm text-stone-500">
+        Upcoming dates open for booking. Open a date here, then manage its
+        seatings. All times are Philippine Time.
       </p>
 
+      {/* ---------- Open a date ---------- */}
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-semibold text-stone-900">Open a date</h2>
+        <h2 className="text-subtitle font-semibold text-stone-900">
+          Open a date
+        </h2>
         <ActionForm
           action={createOpenDate}
-          className="mt-3 flex flex-wrap items-end gap-3"
+          className="mt-4 flex flex-wrap items-end gap-4"
         >
-          <label className="text-sm font-medium text-stone-700">
+          <label className="text-label font-medium text-stone-700">
             Date
             <input
               type="date"
               name="date"
               required
-              min={manilaToday()}
-              className={`mt-1 block ${inputCls}`}
+              min={today}
+              className={`mt-1.5 block ${inputCls}`}
             />
           </label>
-          <label className="text-sm font-medium text-stone-700">
-            Notes (optional)
+          <label className="flex-1 text-label font-medium text-stone-700 sm:max-w-xs">
+            Notes <span className="font-normal text-stone-500">(optional)</span>
             <input
               name="notes"
               placeholder="Wine pairing night"
-              className={`mt-1 block w-64 ${inputCls}`}
+              className={`mt-1.5 block w-full ${inputCls}`}
             />
           </label>
-          <button
-            type="submit"
-            className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
-          >
+          <button type="submit" className={primaryBtnCls}>
             Open date
           </button>
         </ActionForm>
       </section>
 
-      <div className="mt-6 space-y-5">
-        {dates.length === 0 && (
-          <p className="text-sm text-stone-500">No upcoming open dates.</p>
-        )}
-        {dates.map((d) => (
-          <section
-            key={d.id}
-            className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-stone-900">
-                  {formatDateLong(d.date)}
-                </h2>
-                <ActionForm
-                  action={updateNotes}
-                  className="mt-1 flex items-center gap-2"
-                >
-                  <input type="hidden" name="openDateId" value={d.id} />
-                  <input
-                    name="notes"
-                    defaultValue={d.notes ?? ""}
-                    placeholder="Notes"
-                    className={`w-64 ${inputCls}`}
-                  />
-                  <button type="submit" className={smallBtnCls}>
-                    Save
-                  </button>
-                </ActionForm>
-              </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/admin/reservations?date=${d.date}`}
-                  className={smallBtnCls}
-                >
-                  Reservations
-                </Link>
-                <ActionForm
-                  action={deleteOpenDate}
-                  confirmMessage={`Close ${d.date}? Its slots will be removed.`}
-                >
-                  <input type="hidden" name="openDateId" value={d.id} />
-                  <button type="submit" className={dangerBtnCls}>
-                    Delete date
-                  </button>
-                </ActionForm>
-              </div>
-            </div>
+      {/* ---------- Upcoming dates ---------- */}
+      <h2 className="mt-10 text-subtitle font-semibold text-stone-900">
+        Upcoming dates
+      </h2>
 
-            <div className="mt-4 space-y-3">
-              {d.slots.map((slot) => (
-                <div
-                  key={slot.id}
-                  className="rounded-xl border border-stone-200 bg-stone-50 p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-stone-900">
-                      {formatTime(slot.time)}
-                      <span className="ml-3 text-xs font-normal text-stone-500">
-                        {slot._count.seatsTaken} seat(s) taken ·{" "}
-                        {slot.reservations.length} reservation(s)
-                      </span>
-                    </p>
-                    <ActionForm
-                      action={deleteSlot}
-                      confirmMessage={`Delete the ${slot.time} slot?`}
-                    >
-                      <input type="hidden" name="slotId" value={slot.id} />
-                      <button type="submit" className={dangerBtnCls}>
-                        Delete slot
-                      </button>
-                    </ActionForm>
-                  </div>
-                  <ActionForm
-                    action={updateSlotTables}
-                    className="mt-3 flex flex-wrap items-center gap-4"
+      {rows.length === 0 ? (
+        <p className="mt-3 rounded-2xl border border-dashed border-stone-300 p-8 text-center text-body-sm text-stone-500">
+          No upcoming open dates. Open one above to start taking reservations.
+        </p>
+      ) : (
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">
+              Upcoming open dates and their seatings
+            </caption>
+            <thead>
+              <tr className="border-b border-stone-200 text-meta uppercase text-stone-500">
+                <th scope="col" className="px-5 py-3 font-semibold">
+                  Date
+                </th>
+                <th scope="col" className="px-5 py-3 font-semibold">
+                  Seatings
+                </th>
+                <th scope="col" className="px-5 py-3 font-semibold">
+                  Seats
+                </th>
+                <th scope="col" className="px-5 py-3 font-semibold">
+                  Parties
+                </th>
+                <th scope="col" className="px-5 py-3 text-right font-semibold">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((d) => {
+                const seats = occupancy(d.taken, d.capacity);
+                return (
+                  <tr
+                    key={d.id}
+                    className="relative border-b border-stone-100 transition-colors last:border-0 hover:bg-stone-50 focus-within:bg-stone-50"
                   >
-                    <input type="hidden" name="slotId" value={slot.id} />
-                    {tables.map((t) => (
-                      <label
-                        key={t.id}
-                        className="flex items-center gap-1.5 text-sm text-stone-700"
-                      >
-                        <input
-                          type="checkbox"
-                          name="tableIds"
-                          value={t.id}
-                          defaultChecked={slot.tables.some(
-                            (st) => st.tableId === t.id
-                          )}
-                          className="accent-emerald-600"
-                        />
-                        {t.label}
-                        <span className="text-xs text-stone-400">
-                          ({t._count.seats})
+                    <td className="px-5 py-4">
+                      <p className="text-body-sm font-medium text-stone-900">
+                        {formatDateLong(d.date)}
+                      </p>
+                      {d.notes && (
+                        <p className="mt-0.5 text-meta text-stone-500">
+                          {d.notes}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-body-sm tabular-nums text-stone-700">
+                      {d.seatings === 0 ? (
+                        <span className="text-meta font-medium text-amber-700">
+                          None yet
                         </span>
-                      </label>
-                    ))}
-                    <button type="submit" className={smallBtnCls}>
-                      Update tables
-                    </button>
-                  </ActionForm>
-                </div>
-              ))}
-            </div>
-
-            <ActionForm
-              action={createSlot}
-              className="mt-4 flex flex-wrap items-end gap-4 rounded-xl border border-dashed border-stone-300 p-4"
-            >
-              <input type="hidden" name="openDateId" value={d.id} />
-              <label className="text-sm font-medium text-stone-700">
-                New slot time
-                <input
-                  type="time"
-                  name="time"
-                  required
-                  className={`mt-1 block ${inputCls}`}
-                />
-              </label>
-              <div className="flex flex-wrap items-center gap-4 pb-2">
-                {tables.map((t) => (
-                  <label
-                    key={t.id}
-                    className="flex items-center gap-1.5 text-sm text-stone-700"
-                  >
-                    <input
-                      type="checkbox"
-                      name="tableIds"
-                      value={t.id}
-                      defaultChecked
-                      className="accent-emerald-600"
-                    />
-                    {t.label}
-                    <span className="text-xs text-stone-400">
-                      ({t._count.seats})
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <button
-                type="submit"
-                className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
-              >
-                Add slot
-              </button>
-            </ActionForm>
-          </section>
-        ))}
-      </div>
+                      ) : (
+                        d.seatings
+                      )}
+                    </td>
+                    <td className="px-5 py-4">
+                      {d.seatings === 0 ? (
+                        <span className="text-meta text-stone-500">
+                          &mdash;
+                        </span>
+                      ) : (
+                        <span className={seats.cls}>{seats.label}</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-body-sm tabular-nums text-stone-700">
+                      {d.reservations}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-2">
+                        {/* Stretched link: clicking anywhere in the row opens it. */}
+                        <Link
+                          href={`/admin/dates/${d.date}`}
+                          aria-label={`Manage seatings for ${formatDateLong(
+                            d.date
+                          )}`}
+                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded text-meta font-medium text-emerald-700 after:absolute after:inset-0 after:content-[''] hover:underline ${focusRing}`}
+                        >
+                          Manage
+                          <ChevronRightIcon className="size-3.5" />
+                        </Link>
+                        {/* Raised above the stretched link so it stays clickable. */}
+                        <ActionForm
+                          action={deleteOpenDate}
+                          confirmMessage={`Close ${d.date}? Its seatings will be removed.`}
+                          className="relative z-10"
+                        >
+                          <input type="hidden" name="openDateId" value={d.id} />
+                          <button type="submit" className={dangerBtnCls}>
+                            Delete
+                          </button>
+                        </ActionForm>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </main>
   );
 }

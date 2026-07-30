@@ -1,4 +1,4 @@
-# Nathan Reserve
+# timpla
 
 Seat-map reservation system for a small private-dining business. Guests pick
 **specific labeled seats** (like cinema seats) for a date + time slot; staff

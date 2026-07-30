@@ -29,6 +29,6 @@ export async function cancelReservation(
     prisma.reservationSeat.deleteMany({ where: { reservationId } }),
   ]);
 
-  revalidatePath("/admin/reservations");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

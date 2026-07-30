@@ -25,6 +25,7 @@ export default function ActionForm({
   return (
     <form
       className={className}
+      aria-busy={pending}
       onSubmit={(e) => {
         e.preventDefault();
         if (confirmMessage && !window.confirm(confirmMessage)) return;
@@ -45,7 +46,10 @@ export default function ActionForm({
         {children}
       </fieldset>
       {error && (
-        <p className="mt-2 w-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="mt-2 w-full rounded-lg bg-red-50 px-3 py-2 text-body-sm text-red-700"
+        >
           {error}
         </p>
       )}

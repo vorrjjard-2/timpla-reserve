@@ -18,56 +18,44 @@ export default async function BookSlotPage({
   const { slot, tables, hasPassed } = data;
 
   return (
-    <div className="dining-page min-h-screen text-stone-300">
-      <main className="mx-auto max-w-5xl px-4 pb-20 pt-10">
-        <Link
-          href="/"
-          className="animate-fade-in text-[11px] font-semibold uppercase tracking-[0.3em] text-stone-500 transition-colors hover:text-gold"
-        >
-          &larr; All Evenings
-        </Link>
+    <main className="animate-fade-up mx-auto max-w-5xl px-4 pb-20 pt-10">
+      <Link
+        href="/"
+        className="rounded text-body-sm text-emerald-700 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+      >
+        &larr; All evenings
+      </Link>
 
-        <header className="mb-12 mt-8 text-center">
-          <p className="animate-fade-in text-[11px] font-semibold uppercase tracking-[0.45em] text-gold">
-            Choose Your Seats
-          </p>
-          <h1
-            className="animate-fade-up mt-4 font-serif text-4xl text-stone-50 sm:text-5xl"
-            style={{ animationDelay: "100ms" }}
-          >
-            {formatDateLong(slot.openDate.date)}
-          </h1>
-          <p
-            className="animate-fade-up mt-3 text-sm tracking-[0.2em] text-gold-bright"
-            style={{ animationDelay: "220ms" }}
-          >
-            {formatTime(slot.time)} · PHILIPPINE TIME
-          </p>
-          <div className="animate-hairline mx-auto mt-7 h-px w-32 bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-        </header>
+      <header className="mb-10 mt-8 text-center">
+        <h1 className="text-balance font-serif text-headline text-stone-900">
+          {formatDateLong(slot.openDate.date)}
+        </h1>
+        <p className="mt-3 text-body tabular-nums text-stone-500">
+          {formatTime(slot.time)} · Philippine Time
+        </p>
+      </header>
 
-        {hasPassed ? (
-          <div className="animate-fade-up mx-auto max-w-lg rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center">
-            <p className="font-serif text-2xl italic text-stone-200">
-              This evening has passed.
-            </p>
-            <p className="mt-3 text-sm text-stone-500">
-              <Link href="/" className="text-gold hover:underline">
-                Browse the upcoming dates
-              </Link>{" "}
-              to reserve your seats.
-            </p>
-          </div>
-        ) : tables.length === 0 ? (
-          <div className="animate-fade-up mx-auto max-w-lg rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center">
-            <p className="font-serif text-2xl italic text-stone-200">
-              No tables are set for this hour.
-            </p>
-          </div>
-        ) : (
-          <BookingClient slotId={slot.id} tables={tables} />
-        )}
-      </main>
-    </div>
+      {hasPassed ? (
+        <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-12 text-center shadow-sm">
+          <p className="font-serif text-title text-stone-900">
+            This evening has passed.
+          </p>
+          <p className="mt-3 text-pretty text-body text-stone-500">
+            <Link href="/" className="rounded text-emerald-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+              Browse the upcoming dates
+            </Link>{" "}
+            to reserve your seats.
+          </p>
+        </div>
+      ) : tables.length === 0 ? (
+        <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-12 text-center shadow-sm">
+          <p className="font-serif text-title text-stone-900">
+            No tables are set for this hour.
+          </p>
+        </div>
+      ) : (
+        <BookingClient slotId={slot.id} tables={tables} />
+      )}
+    </main>
   );
 }

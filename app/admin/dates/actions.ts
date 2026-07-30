@@ -27,7 +27,7 @@ export async function createOpenDate(formData: FormData): Promise<ActionResult> 
     }
     throw e;
   }
-  revalidatePath("/admin/dates");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -39,7 +39,7 @@ export async function updateNotes(formData: FormData): Promise<ActionResult> {
     where: { id: openDateId },
     data: { notes: notes || null },
   });
-  revalidatePath("/admin/dates");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -55,7 +55,7 @@ export async function deleteOpenDate(formData: FormData): Promise<ActionResult> 
     );
   }
   await prisma.openDate.delete({ where: { id: openDateId } });
-  revalidatePath("/admin/dates");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -88,7 +88,7 @@ export async function createSlot(formData: FormData): Promise<ActionResult> {
     }
     throw e;
   }
-  revalidatePath("/admin/dates");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -120,7 +120,7 @@ export async function updateSlotTables(formData: FormData): Promise<ActionResult
       })
     ),
   ]);
-  revalidatePath("/admin/dates");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -136,6 +136,6 @@ export async function deleteSlot(formData: FormData): Promise<ActionResult> {
     );
   }
   await prisma.slot.delete({ where: { id: slotId } });
-  revalidatePath("/admin/dates");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

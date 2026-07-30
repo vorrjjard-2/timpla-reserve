@@ -4,6 +4,8 @@ import SeatMap from "@/components/SeatMap";
 import ActionForm from "@/components/ActionForm";
 import { getSlotSeatMap } from "@/lib/booking";
 import { formatDateLong, formatTime, formatInstant, manilaToday } from "@/lib/time";
+import { PrinterIcon, ChevronLeftIcon } from "@/components/icons";
+import { badgeCls, dangerBtnCls, primaryBtnCls, focusRing } from "@/lib/ui";
 import { cancelReservation } from "@/app/admin/reservations/actions";
 
 export const dynamic = "force-dynamic";
@@ -47,53 +49,71 @@ export default async function ReservationsPage({
       )
     : [];
 
+  const isPast = openDate ? openDate.date < today : false;
+
+  if (!openDate) {
+    return (
+      <main>
+        <h1 className="text-title font-bold text-stone-900">Reservations</h1>
+        <p className="mt-3 text-body-sm text-stone-500">
+          No open dates yet.{" "}
+          <Link
+            href="/admin/dates"
+            className={`rounded text-emerald-700 hover:underline ${focusRing}`}
+          >
+            Open one
+          </Link>
+          .
+        </p>
+      </main>
+    );
+  }
+
   return (
     <main>
-      <h1 className="text-2xl font-bold text-stone-900">Reservations</h1>
+      {/* This page is a detail view: the dashboard is the index of dates. */}
+      <Link
+        href="/admin#open-dates"
+        className={`inline-flex items-center gap-1 rounded text-body-sm text-emerald-700 hover:underline ${focusRing}`}
+      >
+        <ChevronLeftIcon className="size-3.5" />
+        All open dates
+      </Link>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {allDates.length === 0 && (
-          <p className="text-sm text-stone-500">
-            No open dates yet.{" "}
-            <Link href="/admin/dates" className="text-emerald-700 hover:underline">
-              Open one
-            </Link>
-            .
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div>
+          <h1 className="text-balance text-title font-bold text-stone-900">
+            {formatDateLong(openDate.date)}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-stone-500">
+            <span>Reservations</span>
+            {openDate.notes && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{openDate.notes}</span>
+              </>
+            )}
+            {isPast && (
+              <span className={badgeCls.cancelled}>Past date</span>
+            )}
           </p>
-        )}
-        {allDates.map((d) => (
-          <Link
-            key={d.date}
-            href={`/admin/reservations?date=${d.date}`}
-            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-              d.date === selectedDate
-                ? "border-stone-900 bg-stone-900 text-white"
-                : "border-stone-300 bg-white text-stone-600 hover:border-stone-500"
-            }`}
-          >
-            {d.date}
-          </Link>
-        ))}
+        </div>
+        <Link
+          href={`/admin/reservations/print?date=${openDate.date}`}
+          className={`inline-flex items-center gap-2 ${primaryBtnCls}`}
+        >
+          <PrinterIcon className="size-4" />
+          Print door sheet
+        </Link>
       </div>
 
-      {openDate && (
-        <h2 className="mt-8 text-lg font-semibold text-stone-900">
-          {formatDateLong(openDate.date)}
-          {openDate.notes && (
-            <span className="ml-2 text-sm font-normal text-stone-500">
-              — {openDate.notes}
-            </span>
-          )}
-        </h2>
-      )}
-
-      <div className="mt-4 space-y-8">
+      <div className="mt-6 space-y-8">
         {slotMaps.map(({ slot, map, reservations }) => (
           <section
             key={slot.id}
             className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
           >
-            <h3 className="text-base font-semibold text-stone-900">
+            <h3 className="text-subtitle font-semibold tabular-nums text-stone-900">
               {formatTime(slot.time)}
             </h3>
 
@@ -102,45 +122,45 @@ export default async function ReservationsPage({
                 {map && map.tables.length > 0 ? (
                   <SeatMap tables={map.tables} showOccupants />
                 ) : (
-                  <p className="text-sm text-stone-400">
+                  <p className="text-body-sm text-stone-500">
                     No tables assigned to this slot.
                   </p>
                 )}
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+                <h4 className="text-label font-semibold uppercase text-stone-500">
                   Reservations
                 </h4>
                 {reservations.length === 0 ? (
-                  <p className="mt-2 text-sm text-stone-400">None yet.</p>
+                  <p className="mt-2 text-body-sm text-stone-500">None yet.</p>
                 ) : (
                   <ul className="mt-2 divide-y divide-stone-100">
                     {reservations.map((r) => (
                       <li key={r.id} className="flex items-start justify-between gap-3 py-3">
                         <div>
-                          <p className="text-sm font-medium text-stone-900">
+                          <p className="text-body-sm font-medium text-stone-900">
                             {r.guestName}{" "}
-                            <span className="font-mono text-xs text-stone-400">
+                            <span className="font-mono text-meta text-stone-500">
                               {r.code}
                             </span>
                             {r.status === "cancelled" && (
-                              <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-stone-500">
+                              <span className={`ml-2 ${badgeCls.cancelled}`}>
                                 Cancelled
                               </span>
                             )}
                           </p>
-                          <p className="text-xs text-stone-500">{r.contact}</p>
+                          <p className="text-meta text-stone-500">{r.contact}</p>
                           <p
-                            className={`mt-0.5 text-xs ${
+                            className={`mt-0.5 text-meta ${
                               r.status === "cancelled"
-                                ? "text-stone-400 line-through"
-                                : "text-emerald-700"
+                                ? "text-stone-500 line-through"
+                                : "font-medium text-emerald-700"
                             }`}
                           >
                             {r.seatLabels}
                           </p>
-                          <p className="mt-0.5 text-[10px] text-stone-400">
+                          <p className="mt-0.5 text-meta text-stone-500">
                             Booked {formatInstant(r.createdAt)}
                           </p>
                         </div>
@@ -150,10 +170,7 @@ export default async function ReservationsPage({
                             confirmMessage={`Cancel ${r.guestName}'s reservation (${r.seatLabels})? This frees the seats.`}
                           >
                             <input type="hidden" name="reservationId" value={r.id} />
-                            <button
-                              type="submit"
-                              className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                            >
+                            <button type="submit" className={dangerBtnCls}>
                               Cancel
                             </button>
                           </ActionForm>
