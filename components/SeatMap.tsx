@@ -132,7 +132,8 @@ function RoundTable({
               {showOccupants && seat.occupant && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-1/2 top-full mt-0.5 w-16 -translate-x-1/2 truncate text-center text-badge text-stone-500"
+                  // Never intercept a tap meant for a neighbouring seat.
+                  className="pointer-events-none absolute left-1/2 top-full mt-0.5 w-16 -translate-x-1/2 truncate text-center text-badge text-stone-500"
                 >
                   {seat.occupant}
                 </span>

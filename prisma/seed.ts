@@ -23,12 +23,13 @@ async function main() {
 
   const tableCount = await prisma.table.count();
   if (tableCount === 0) {
+    // The main communal table seats 12; the smaller one seats 6.
     await prisma.table.create({
       data: {
         label: "Table 1",
         sortOrder: 1,
         seats: {
-          create: Array.from({ length: 10 }, (_, i) => ({
+          create: Array.from({ length: 12 }, (_, i) => ({
             label: `A${i + 1}`,
             sortOrder: i,
           })),
@@ -40,14 +41,14 @@ async function main() {
         label: "Table 2",
         sortOrder: 2,
         seats: {
-          create: Array.from({ length: 10 }, (_, i) => ({
+          create: Array.from({ length: 6 }, (_, i) => ({
             label: `B${i + 1}`,
             sortOrder: i,
           })),
         },
       },
     });
-    console.log("Seeded Table 1 (A1–A10) and Table 2 (B1–B10).");
+    console.log("Seeded Table 1 (A1–A12) and Table 2 (B1–B6).");
   } else {
     console.log("Tables already exist — skipping table seed.");
   }

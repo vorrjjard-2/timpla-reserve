@@ -24,16 +24,18 @@ export default function TablePicker({
       </legend>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
         {tables.map((t) => (
+          // Padding on the label, not the box: tapping a label toggles its
+          // control, so this is what actually has to clear 44px on a phone.
           <label
             key={t.id}
-            className="flex items-center gap-2 text-body-sm text-stone-700"
+            className="flex min-h-11 cursor-pointer items-center gap-2 py-1 text-body-sm text-stone-700"
           >
             <input
               type="checkbox"
               name="tableIds"
               value={t.id}
               defaultChecked={isChecked(t.id)}
-              className={`size-4 accent-emerald-700 ${focusRing}`}
+              className={`size-5 accent-emerald-700 ${focusRing}`}
             />
             {t.label}
             <span className="text-meta tabular-nums text-stone-500">

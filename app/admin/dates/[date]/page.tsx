@@ -206,11 +206,17 @@ export default async function DateDetailPage({
 
                 {/* The table grid is opt-in, so the list stays scannable */}
                 <details className="group mt-3">
+                  {/* The summary keeps its default display: forcing flex on a
+                      <summary> stops Safari toggling it. Layout lives on the
+                      inner span, and the block-level summary gives a full-width
+                      44px tap strip instead of a 19px sliver. */}
                   <summary
-                    className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-meta font-medium text-emerald-700 hover:underline ${focusRing} [&::-webkit-details-marker]:hidden`}
+                    className={`cursor-pointer select-none list-none rounded py-3 text-meta font-medium text-emerald-700 hover:underline ${focusRing} [&::-webkit-details-marker]:hidden`}
                   >
-                    <ChevronRightIcon className="size-3.5 transition-transform group-open:rotate-90" />
-                    Change tables
+                    <span className="inline-flex items-center gap-1.5 align-middle">
+                      <ChevronRightIcon className="size-3.5 transition-transform group-open:rotate-90" />
+                      Change tables
+                    </span>
                   </summary>
                   <ActionForm
                     action={updateSlotTables}

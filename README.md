@@ -13,8 +13,8 @@ manage tables, open dates, slots, and reservations from an admin dashboard.
 
 ## How booking works
 
-- **Tables & seats** — each table has labeled seats (Table 1 → A1–A10,
-  Table 2 → B1–B10 by default; fully configurable in the admin).
+- **Tables & seats** — each table has labeled seats (Table 1 → A1–A12,
+  Table 2 → B1–B6 by default; fully configurable in the admin).
 - **Open dates & slots** — admins open calendar dates and add time slots to
   them, choosing which tables are available per slot.
 - **Booking** — guests pick a date → slot → select free seats on a visual seat

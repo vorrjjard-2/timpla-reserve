@@ -139,7 +139,7 @@ export default function BookingClient({ slotId, tables }: Props) {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className={`mt-0.5 size-4 shrink-0 accent-emerald-700 ${focusRing}`}
+            className={`mt-0.5 size-5 shrink-0 accent-emerald-700 ${focusRing}`}
           />
           <label
             htmlFor="terms-agree"
