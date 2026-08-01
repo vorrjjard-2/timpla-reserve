@@ -49,6 +49,30 @@ export function formatTime(time: string): string {
   return `${h12}:${m.toString().padStart(2, "0")} ${ampm}`;
 }
 
+/**
+ * Reservations close at the start of the day before the event, giving the
+ * kitchen a locked guest count to shop and prep against.
+ */
+export const BOOKING_CLOSES_DAYS_BEFORE = 1;
+
+/** Shift a YYYY-MM-DD Manila date by whole days. */
+export function addDays(date: string, days: number): string {
+  // Noon UTC keeps the arithmetic clear of any offset edge.
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The last Manila date on which this event can still be booked. */
+export function bookingClosesAfter(date: string): string {
+  return addDays(date, -BOOKING_CLOSES_DAYS_BEFORE - 1);
+}
+
+/** True once bookings for this Manila date have closed. */
+export function isBookingClosed(date: string): boolean {
+  return manilaToday() > bookingClosesAfter(date);
+}
+
 /** Format a UTC instant as a full Manila date+time, for admin views. */
 export function formatInstant(d: Date): string {
   return new Intl.DateTimeFormat("en-US", {

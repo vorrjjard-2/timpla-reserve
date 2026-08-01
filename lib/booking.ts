@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { manilaToday } from "@/lib/time";
+import { manilaToday, isBookingClosed } from "@/lib/time";
 
 /** Upcoming open dates (Manila-today onward) with their slots. */
 export async function getUpcomingOpenDates() {
@@ -71,7 +71,12 @@ export async function getSlotSeatMap(slotId: string, withOccupants = false) {
       })),
     }));
 
-  return { slot, tables, hasPassed: slot.startsAt.getTime() < Date.now() };
+  return {
+    slot,
+    tables,
+    hasPassed: slot.startsAt.getTime() < Date.now(),
+    bookingClosed: isBookingClosed(slot.openDate.date),
+  };
 }
 
 export function generateReservationCode(): string {
