@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getUpcomingOpenDates } from "@/lib/booking";
+import GuestFooter from "@/components/GuestFooter";
 import { formatDateLong, formatTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -65,9 +66,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <footer className="mt-20 text-center text-meta text-stone-500">
-        All times Philippine Time (Asia/Manila)
-      </footer>
+      <GuestFooter className="mt-20" />
     </main>
   );
 }

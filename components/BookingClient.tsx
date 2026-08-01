@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import SeatMap from "@/components/SeatMap";
+import TermsDialog from "@/components/TermsDialog";
 import { createReservation } from "@/app/book/actions";
-import { inputCls, ctaBtnCls } from "@/lib/ui";
+import { inputCls, ctaBtnCls, focusRing } from "@/lib/ui";
 import type { SeatMapTable } from "@/lib/booking";
 
 type Props = {
@@ -17,6 +18,9 @@ export default function BookingClient({ slotId, tables }: Props) {
   const [selected, setSelected] = useState<string[]>([]);
   const [guestName, setGuestName] = useState("");
   const [contact, setContact] = useState("");
+  const [allergens, setAllergens] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -46,6 +50,8 @@ export default function BookingClient({ slotId, tables }: Props) {
         seatIds: selected,
         guestName,
         contact,
+        allergens,
+        acceptedTerms: agreed,
       });
       if (result.ok) {
         router.push(`/confirmation/${result.code}`);
@@ -111,6 +117,46 @@ export default function BookingClient({ slotId, tables }: Props) {
           />
         </label>
 
+        <label className="mt-4 block text-label font-medium text-stone-700">
+          Allergies or dietary needs{" "}
+          <span className="font-normal text-stone-500">(optional)</span>
+          <textarea
+            value={allergens}
+            onChange={(e) => setAllergens(e.target.value)}
+            rows={2}
+            maxLength={500}
+            className={`mt-1 w-full resize-y ${inputCls}`}
+            placeholder="e.g. shellfish, tree nuts"
+          />
+        </label>
+        <p className="mt-1.5 text-meta text-stone-500">
+          We pass this straight to the kitchen.
+        </p>
+
+        <div className="mt-5 flex items-start gap-2.5 rounded-lg bg-stone-50 p-3">
+          <input
+            id="terms-agree"
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className={`mt-0.5 size-4 shrink-0 accent-emerald-700 ${focusRing}`}
+          />
+          <label
+            htmlFor="terms-agree"
+            className="text-body-sm text-stone-700"
+          >
+            I have read and agree to the{" "}
+            <button
+              type="button"
+              onClick={() => setTermsOpen(true)}
+              className={`rounded font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800 ${focusRing}`}
+            >
+              Terms &amp; Conditions
+            </button>
+            , including the 50% non-refundable deposit.
+          </label>
+        </div>
+
         {error && (
           <p
             role="alert"
@@ -122,7 +168,7 @@ export default function BookingClient({ slotId, tables }: Props) {
 
         <button
           type="submit"
-          disabled={pending || selected.length === 0}
+          disabled={pending || selected.length === 0 || !agreed}
           className={`mt-6 ${ctaBtnCls}`}
         >
           {pending
@@ -131,6 +177,15 @@ export default function BookingClient({ slotId, tables }: Props) {
               ? "Select your seats"
               : `Reserve ${selected.length} seat${selected.length > 1 ? "s" : ""}`}
         </button>
+
+        <TermsDialog
+          open={termsOpen}
+          onClose={() => setTermsOpen(false)}
+          onAgree={() => {
+            setAgreed(true);
+            setTermsOpen(false);
+          }}
+        />
       </form>
     </div>
   );

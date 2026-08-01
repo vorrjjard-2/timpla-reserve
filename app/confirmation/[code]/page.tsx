@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDateLong, formatTime } from "@/lib/time";
+import GuestFooter from "@/components/GuestFooter";
 import { badgeCls } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export default async function ConfirmationPage({
         <dl className="mt-8 space-y-4 border-t border-stone-200 pt-8 text-left">
           <div className="flex items-baseline justify-between gap-4">
             <dt className="text-meta font-medium text-stone-500">Code</dt>
-            <dd className="font-mono text-code tabular-nums text-stone-900">
+            <dd className="text-code font-medium tabular-nums text-stone-900">
               {reservation.code}
             </dd>
           </div>
@@ -69,7 +70,7 @@ export default async function ConfirmationPage({
           </div>
           <div className="flex items-baseline justify-between gap-4">
             <dt className="text-meta font-medium text-stone-500">Evening</dt>
-            <dd className="text-right font-serif text-body text-stone-900">
+            <dd className="text-right text-body text-stone-900">
               {formatDateLong(reservation.slot.openDate.date)}
             </dd>
           </div>
@@ -80,6 +81,16 @@ export default async function ConfirmationPage({
               <span className="text-meta text-stone-500">PHT</span>
             </dd>
           </div>
+          {reservation.allergens && (
+            <div className="flex items-start justify-between gap-4">
+              <dt className="pt-0.5 text-meta font-medium text-stone-500">
+                Allergies
+              </dt>
+              <dd className="max-w-[60%] whitespace-pre-line text-right text-body-sm text-stone-900">
+                {reservation.allergens}
+              </dd>
+            </div>
+          )}
           <div className="flex items-start justify-between gap-4">
             <dt className="pt-1 text-meta font-medium text-stone-500">Seats</dt>
             <dd>
@@ -110,6 +121,8 @@ export default async function ConfirmationPage({
           &larr; All evenings
         </Link>
       </p>
+
+      <GuestFooter className="mt-10" />
     </main>
   );
 }

@@ -8,14 +8,19 @@ export type BookingResult =
   | { ok: true; code: string }
   | { ok: false; error: string; conflict?: boolean };
 
+const ALLERGENS_MAX = 500;
+
 export async function createReservation(input: {
   slotId: string;
   seatIds: string[];
   guestName: string;
   contact: string;
+  allergens?: string;
+  acceptedTerms?: boolean;
 }): Promise<BookingResult> {
   const guestName = input.guestName.trim();
   const contact = input.contact.trim();
+  const allergens = (input.allergens ?? "").trim();
   const seatIds = [...new Set(input.seatIds)];
 
   if (!guestName || !contact) {
@@ -26,6 +31,18 @@ export async function createReservation(input: {
   }
   if (seatIds.length > 20) {
     return { ok: false, error: "Too many seats selected." };
+  }
+  if (!input.acceptedTerms) {
+    return {
+      ok: false,
+      error: "Please confirm you have read the terms and conditions.",
+    };
+  }
+  if (allergens.length > ALLERGENS_MAX) {
+    return {
+      ok: false,
+      error: `Please keep allergy notes under ${ALLERGENS_MAX} characters.`,
+    };
   }
 
   const slot = await prisma.slot.findUnique({
@@ -65,6 +82,8 @@ export async function createReservation(input: {
           slotId: slot.id,
           guestName,
           contact,
+          allergens: allergens || null,
+          termsAcceptedAt: new Date(),
           seatLabels,
         },
       });

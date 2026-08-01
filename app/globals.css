@@ -2,14 +2,14 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-playfair);
 }
 
 /* ---------- Type roles ----------
    Named by job, not by size, so the same role stays identical across screens.
-   Playfair (serif) carries guest-facing headings; Geist (sans) carries every
-   interface role; Geist Mono is reserved for booking codes. */
+   Two families only: Playfair (serif) carries guest-facing headings, Geist
+   (sans) carries every other role. Booking codes lean on tracking and tabular
+   figures rather than a third typeface. */
 
 @theme {
   /* Guest page titles. Fluid, so no breakpoint jump is needed. */

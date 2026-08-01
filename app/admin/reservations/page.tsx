@@ -141,7 +141,7 @@ export default async function ReservationsPage({
                         <div>
                           <p className="text-body-sm font-medium text-stone-900">
                             {r.guestName}{" "}
-                            <span className="font-mono text-meta text-stone-500">
+                            <span className="text-meta font-medium tabular-nums tracking-wide text-stone-500">
                               {r.code}
                             </span>
                             {r.status === "cancelled" && (
@@ -160,6 +160,14 @@ export default async function ReservationsPage({
                           >
                             {r.seatLabels}
                           </p>
+                          {r.allergens && (
+                            <p className="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-meta text-amber-900">
+                              <span className="font-semibold uppercase tracking-wide">
+                                Allergies
+                              </span>{" "}
+                              — {r.allergens}
+                            </p>
+                          )}
                           <p className="mt-0.5 text-meta text-stone-500">
                             Booked {formatInstant(r.createdAt)}
                           </p>

@@ -73,6 +73,8 @@ model Reservation {
   guestName  String
   contact    String
   status     String            @default("confirmed") // confirmed | cancelled
+  allergens  String? // guest-declared allergies / dietary needs, free text
+  termsAcceptedAt DateTime? // set server-side when the guest confirms the terms
   seatLabels String // snapshot, e.g. "Table 1 A1, Table 1 A2" — survives cancellation
   createdAt  DateTime          @default(now())
   seats      ReservationSeat[]

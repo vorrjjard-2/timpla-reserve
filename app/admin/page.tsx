@@ -93,9 +93,7 @@ function DateTable({ rows, caption }: { rows: DateRow[]; caption: string }) {
 export default async function AdminHomePage() {
   const today = manilaToday();
 
-  const [tableCount, seatCount, allDates] = await Promise.all([
-    prisma.table.count(),
-    prisma.seat.count(),
+  const [allDates] = await Promise.all([
     prisma.openDate.findMany({
       orderBy: { date: "asc" },
       include: {
@@ -136,11 +134,14 @@ export default async function AdminHomePage() {
 
   const upcomingReservations = upcoming.reduce((n, d) => n + d.reservations, 0);
 
+  // What is actually happening today — the first thing staff need on arrival.
+  const todayRow = rows.find((d) => d.date === today);
+
   const stats = [
     {
-      label: `Seats across ${tableCount} ${tableCount === 1 ? "table" : "tables"}`,
-      value: seatCount,
-      href: "/admin/tables",
+      label: "Seatings today",
+      value: todayRow?.seatings ?? 0,
+      href: todayRow ? `/admin/reservations?date=${today}` : "#open-dates",
     },
     {
       label: "Upcoming open dates",

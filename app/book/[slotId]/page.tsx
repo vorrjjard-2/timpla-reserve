@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookingClient from "@/components/BookingClient";
+import GuestFooter from "@/components/GuestFooter";
 import { getSlotSeatMap } from "@/lib/booking";
 import { formatDateLong, formatTime } from "@/lib/time";
 
@@ -56,6 +57,8 @@ export default async function BookSlotPage({
       ) : (
         <BookingClient slotId={slot.id} tables={tables} />
       )}
+
+      <GuestFooter className="mt-16" />
     </main>
   );
 }

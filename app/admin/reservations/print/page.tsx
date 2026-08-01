@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import PrintButton from "@/components/PrintButton";
@@ -153,6 +154,7 @@ export default async function PrintSheetPage({
               (n, t) => n + t.seats.filter((s) => s.taken).length,
               0
             ) ?? 0;
+          const allergyCount = reservations.filter((r) => r.allergens).length;
 
           return (
             <section
@@ -167,6 +169,12 @@ export default async function PrintSheetPage({
                   {taken} of {capacity} seats taken · {reservations.length}{" "}
                   {reservations.length === 1 ? "party" : "parties"}
                   {cancelledCount > 0 && ` · ${cancelledCount} cancelled`}
+                  {allergyCount > 0 && (
+                    <span className="font-semibold text-stone-900">
+                      {" "}
+                      · {allergyCount} with allergies
+                    </span>
+                  )}
                 </p>
               </div>
 
@@ -197,26 +205,44 @@ export default async function PrintSheetPage({
                   </thead>
                   <tbody>
                     {reservations.map((r) => (
-                      <tr
-                        key={r.id}
-                        className="break-inside-avoid border-b border-stone-200 align-top"
-                      >
-                        <td className="py-2.5">
-                          <TickBox />
-                        </td>
-                        <td className="py-2.5 pr-3 text-body-sm font-semibold text-stone-900">
-                          {r.guestName}
-                        </td>
-                        <td className="py-2.5 pr-3 text-body-sm tabular-nums text-stone-900">
-                          {r.seatLabels}
-                        </td>
-                        <td className="py-2.5 pr-3 text-body-sm text-stone-700">
-                          {r.contact}
-                        </td>
-                        <td className="py-2.5 text-right font-mono text-meta tabular-nums text-stone-700">
-                          {r.code}
-                        </td>
-                      </tr>
+                      <Fragment key={r.id}>
+                        <tr
+                          className={`break-inside-avoid align-top ${
+                            r.allergens ? "" : "border-b border-stone-200"
+                          }`}
+                        >
+                          <td className="py-2.5">
+                            <TickBox />
+                          </td>
+                          <td className="py-2.5 pr-3 text-body-sm font-semibold text-stone-900">
+                            {r.guestName}
+                          </td>
+                          <td className="py-2.5 pr-3 text-body-sm tabular-nums text-stone-900">
+                            {r.seatLabels}
+                          </td>
+                          <td className="py-2.5 pr-3 text-body-sm text-stone-700">
+                            {r.contact}
+                          </td>
+                          <td className="py-2.5 text-right text-meta font-medium tabular-nums tracking-wide text-stone-700">
+                            {r.code}
+                          </td>
+                        </tr>
+                        {r.allergens && (
+                          // Boxed, bold and capitalised rather than coloured:
+                          // this has to carry on a black-and-white printer.
+                          <tr className="break-inside-avoid border-b border-stone-200">
+                            <td />
+                            <td colSpan={4} className="pb-2.5">
+                              <p className="border border-stone-900 px-2 py-1 text-body-sm text-stone-900">
+                                <span className="font-bold uppercase tracking-wide">
+                                  Allergies
+                                </span>{" "}
+                                — {r.allergens}
+                              </p>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
