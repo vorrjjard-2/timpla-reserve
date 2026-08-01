@@ -3,6 +3,8 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateReservationCode } from "@/lib/booking";
+import { isBookingClosed, formatDateLong } from "@/lib/time";
+import { parseContact } from "@/lib/contact";
 
 export type BookingResult =
   | { ok: true; code: string }
@@ -23,8 +25,13 @@ export async function createReservation(input: {
   const allergens = (input.allergens ?? "").trim();
   const seatIds = [...new Set(input.seatIds)];
 
-  if (!guestName || !contact) {
-    return { ok: false, error: "Please provide your name and contact details." };
+  if (!guestName) {
+    return { ok: false, error: "Please provide your name." };
+  }
+  // Authoritative: the form checks the same rules, but this is what decides.
+  const parsedContact = parseContact(contact);
+  if (!parsedContact.ok) {
+    return { ok: false, error: parsedContact.error };
   }
   if (seatIds.length === 0) {
     return { ok: false, error: "Please select at least one seat." };
@@ -48,12 +55,23 @@ export async function createReservation(input: {
   const slot = await prisma.slot.findUnique({
     where: { id: input.slotId },
     include: {
+      openDate: true,
       tables: { include: { table: { include: { seats: true } } } },
     },
   });
   if (!slot) return { ok: false, error: "This time slot no longer exists." };
   if (slot.startsAt.getTime() < Date.now()) {
     return { ok: false, error: "This time slot has already passed." };
+  }
+  // Authoritative cutoff: the UI hides closed evenings, but this is what
+  // actually stops a late booking.
+  if (isBookingClosed(slot.openDate.date)) {
+    return {
+      ok: false,
+      error: `Reservations for ${formatDateLong(
+        slot.openDate.date
+      )} have closed. Please contact us directly to enquire.`,
+    };
   }
 
   // Seats must belong to a table that is open for this slot.
@@ -81,7 +99,7 @@ export async function createReservation(input: {
           code: generateReservationCode(),
           slotId: slot.id,
           guestName,
-          contact,
+          contact: parsedContact.value,
           allergens: allergens || null,
           termsAcceptedAt: new Date(),
           seatLabels,

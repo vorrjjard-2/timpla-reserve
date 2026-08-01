@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getUpcomingOpenDates } from "@/lib/booking";
 import GuestFooter from "@/components/GuestFooter";
-import { formatDateLong, formatTime } from "@/lib/time";
+import { formatDateLong, formatTime, isBookingClosed } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,9 @@ export default async function HomePage() {
           </div>
         ) : (
           <ul className="space-y-5">
-            {dates.map((d) => (
+            {dates.map((d) => {
+              const closed = isBookingClosed(d.date);
+              return (
               <li
                 key={d.id}
                 className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm transition-colors hover:border-emerald-600"
@@ -43,10 +45,15 @@ export default async function HomePage() {
                 {d.notes && (
                   <p className="mt-1.5 text-body text-stone-500">{d.notes}</p>
                 )}
-                <div className="mt-5 flex flex-wrap gap-2.5">
+                <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   {d.slots.length === 0 ? (
                     <span className="text-body text-stone-500">
                       Seatings to be announced.
+                    </span>
+                  ) : closed ? (
+                    <span className="text-body text-stone-500">
+                      Reservations closed &mdash;{" "}
+                      {d.slots.map((s) => formatTime(s.time)).join(", ")}
                     </span>
                   ) : (
                     d.slots.map((s) => (
@@ -61,7 +68,8 @@ export default async function HomePage() {
                   )}
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

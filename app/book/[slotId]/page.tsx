@@ -16,10 +16,10 @@ export default async function BookSlotPage({
   const data = await getSlotSeatMap(slotId);
   if (!data) notFound();
 
-  const { slot, tables, hasPassed } = data;
+  const { slot, tables, hasPassed, bookingClosed } = data;
 
   return (
-    <main className="animate-fade-up mx-auto max-w-5xl px-4 pb-20 pt-10">
+    <main className="animate-fade-up mx-auto max-w-4xl px-4 pb-16 pt-8">
       <Link
         href="/"
         className="rounded text-body-sm text-emerald-700 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
@@ -27,7 +27,7 @@ export default async function BookSlotPage({
         &larr; All evenings
       </Link>
 
-      <header className="mb-10 mt-8 text-center">
+      <header className="mb-10 mt-6 text-center">
         <h1 className="text-balance font-serif text-headline text-stone-900">
           {formatDateLong(slot.openDate.date)}
         </h1>
@@ -36,14 +36,28 @@ export default async function BookSlotPage({
         </p>
       </header>
 
-      {hasPassed ? (
+      {hasPassed || bookingClosed ? (
         <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-12 text-center shadow-sm">
           <p className="font-serif text-title text-stone-900">
-            This evening has passed.
+            {hasPassed
+              ? "This evening has passed."
+              : "Reservations for this evening have closed."}
           </p>
           <p className="mt-3 text-pretty text-body text-stone-500">
+            {!hasPassed && (
+              <>
+                Bookings close the day before each evening.{" "}
+                <Link
+                  href="/terms"
+                  className="rounded text-emerald-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                >
+                  Contact us
+                </Link>{" "}
+                to enquire, or{" "}
+              </>
+            )}
             <Link href="/" className="rounded text-emerald-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-              Browse the upcoming dates
+              browse the upcoming dates
             </Link>{" "}
             to reserve your seats.
           </p>
