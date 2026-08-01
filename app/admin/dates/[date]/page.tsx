@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ActionForm from "@/components/ActionForm";
 import TablePicker from "@/components/TablePicker";
+import Disclosure from "@/components/Disclosure";
 import { ChevronLeftIcon, ChevronRightIcon, PrinterIcon } from "@/components/icons";
 import {
   formatDateLong,
@@ -205,22 +206,10 @@ export default async function DateDetailPage({
                 </div>
 
                 {/* The table grid is opt-in, so the list stays scannable */}
-                <details className="group mt-3">
-                  {/* The summary keeps its default display: forcing flex on a
-                      <summary> stops Safari toggling it. Layout lives on the
-                      inner span, and the block-level summary gives a full-width
-                      44px tap strip instead of a 19px sliver. */}
-                  <summary
-                    className={`cursor-pointer select-none list-none rounded py-3 text-meta font-medium text-emerald-700 hover:underline ${focusRing} [&::-webkit-details-marker]:hidden`}
-                  >
-                    <span className="inline-flex items-center gap-1.5 align-middle">
-                      <ChevronRightIcon className="size-3.5 transition-transform group-open:rotate-90" />
-                      Change tables
-                    </span>
-                  </summary>
+                <Disclosure label="Change tables">
                   <ActionForm
                     action={updateSlotTables}
-                    className="mt-3 rounded-xl bg-stone-50 p-4"
+                    className="mt-2 rounded-xl bg-stone-50 p-4"
                   >
                     <input type="hidden" name="slotId" value={slot.id} />
                     <TablePicker
@@ -233,7 +222,7 @@ export default async function DateDetailPage({
                       Update tables
                     </button>
                   </ActionForm>
-                </details>
+                </Disclosure>
               </li>
             );
           })}

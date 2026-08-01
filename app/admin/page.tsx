@@ -16,76 +16,91 @@ type DateRow = {
   reservations: number;
 };
 
-function DateTable({ rows, caption }: { rows: DateRow[]; caption: string }) {
+/**
+ * Each row IS the link, laid out on a grid. The previous version stretched a
+ * pseudo-element over a `position: relative` table row, which WebKit does not
+ * reliably treat as a containing block — the overlay escaped its row and one
+ * date's link swallowed taps meant for the others.
+ */
+function DateList({ rows, caption }: { rows: DateRow[]; caption: string }) {
+  const cols =
+    "sm:grid-cols-[minmax(0,1fr)_5rem_9rem_5rem_1.25rem] sm:gap-4";
+
   return (
-    <div className="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <table className="w-full border-collapse text-left">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-stone-200 text-meta uppercase text-stone-500">
-            <th scope="col" className="px-5 py-3 font-semibold">
-              Date
-            </th>
-            <th scope="col" className="px-5 py-3 font-semibold">
-              Seatings
-            </th>
-            <th scope="col" className="px-5 py-3 font-semibold">
-              Seats
-            </th>
-            <th scope="col" className="px-5 py-3 font-semibold">
-              Parties
-            </th>
-            <th scope="col" className="px-5 py-3 text-right font-semibold">
-              <span className="sr-only">Open</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((d) => {
-            const seats = occupancy(d.taken, d.capacity);
-            return (
-              // One stretched link per row: the whole row is clickable, but
-              // assistive tech still sees a single, clearly named link.
-              <tr
-                key={d.id}
-                className="relative border-b border-stone-100 transition-colors last:border-0 hover:bg-stone-50 focus-within:bg-stone-50"
+    <div className="mt-3 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <h4 className="sr-only">{caption}</h4>
+
+      {/* Column headings, wide screens only */}
+      <div
+        className={`hidden border-b border-stone-200 px-5 py-3 text-meta font-semibold uppercase text-stone-500 sm:grid sm:items-center ${cols}`}
+        aria-hidden="true"
+      >
+        <span>Date</span>
+        <span>Seatings</span>
+        <span>Seats</span>
+        <span>Parties</span>
+        <span />
+      </div>
+
+      <ul className="divide-y divide-stone-100">
+        {rows.map((d) => {
+          const seats = occupancy(d.taken, d.capacity);
+          return (
+            <li key={d.id}>
+              <Link
+                href={`/admin/reservations?date=${d.date}`}
+                aria-label={`View reservations for ${formatDateLong(d.date)}`}
+                className={`grid grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-4 px-5 py-4 transition-colors hover:bg-stone-50 ${cols} ${focusRing}`}
               >
-                <td className="px-5 py-4">
-                  <p className="text-body-sm font-medium text-stone-900">
+                <span className="min-w-0">
+                  <span className="block text-body-sm font-medium text-stone-900">
                     {formatDateLong(d.date)}
-                  </p>
+                  </span>
                   {d.notes && (
-                    <p className="mt-0.5 text-meta text-stone-500">{d.notes}</p>
+                    <span className="mt-0.5 block text-meta text-stone-500">
+                      {d.notes}
+                    </span>
                   )}
-                </td>
-                <td className="px-5 py-4 text-body-sm tabular-nums text-stone-700">
+                  {/* Narrow screens get the same facts on one line */}
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
+                    {d.seatings === 0 ? (
+                      <span className="text-meta font-medium text-amber-700">
+                        No seatings yet
+                      </span>
+                    ) : (
+                      <>
+                        <span className={seats.cls}>{seats.label}</span>
+                        <span className="text-meta tabular-nums text-stone-500">
+                          {d.seatings}{" "}
+                          {d.seatings === 1 ? "seating" : "seatings"} ·{" "}
+                          {d.reservations}{" "}
+                          {d.reservations === 1 ? "party" : "parties"}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </span>
+
+                <span className="hidden text-body-sm tabular-nums text-stone-700 sm:block">
                   {d.seatings}
-                </td>
-                <td className="px-5 py-4">
+                </span>
+                <span className="hidden sm:block">
                   {d.seatings === 0 ? (
                     <span className="text-meta text-stone-500">&mdash;</span>
                   ) : (
                     <span className={seats.cls}>{seats.label}</span>
                   )}
-                </td>
-                <td className="px-5 py-4 text-body-sm tabular-nums text-stone-700">
+                </span>
+                <span className="hidden text-body-sm tabular-nums text-stone-700 sm:block">
                   {d.reservations}
-                </td>
-                <td className="px-5 py-4 text-right">
-                  <Link
-                    href={`/admin/reservations?date=${d.date}`}
-                    aria-label={`View reservations for ${formatDateLong(d.date)}`}
-                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded text-meta font-medium text-emerald-700 after:absolute after:inset-0 after:content-[''] hover:underline ${focusRing}`}
-                  >
-                    View reservations
-                    <ChevronRightIcon className="size-3.5" />
-                  </Link>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                </span>
+
+                <ChevronRightIcon className="size-4 shrink-0 justify-self-end text-stone-500" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -215,7 +230,7 @@ export default async function AdminHomePage() {
                 .
               </p>
             ) : (
-              <DateTable rows={upcoming} caption="Upcoming open dates" />
+              <DateList rows={upcoming} caption="Upcoming open dates" />
             )}
 
             {past.length > 0 && (
@@ -223,7 +238,7 @@ export default async function AdminHomePage() {
                 <h3 className="mt-8 text-label font-semibold uppercase text-stone-500">
                   Past
                 </h3>
-                <DateTable rows={past} caption="Past open dates" />
+                <DateList rows={past} caption="Past open dates" />
               </>
             )}
           </>

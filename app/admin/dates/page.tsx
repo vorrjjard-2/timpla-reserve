@@ -103,100 +103,95 @@ export default async function DatesPage() {
           No upcoming open dates. Open one above to start taking reservations.
         </p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">
-              Upcoming open dates and their seatings
-            </caption>
-            <thead>
-              <tr className="border-b border-stone-200 text-meta uppercase text-stone-500">
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Date
-                </th>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Seatings
-                </th>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Seats
-                </th>
-                <th scope="col" className="px-5 py-3 font-semibold">
-                  Parties
-                </th>
-                <th scope="col" className="px-5 py-3 text-right font-semibold">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((d) => {
-                const seats = occupancy(d.taken, d.capacity);
-                return (
-                  <tr
-                    key={d.id}
-                    className="relative border-b border-stone-100 transition-colors last:border-0 hover:bg-stone-50 focus-within:bg-stone-50"
+        // Row = link, with Delete as a sibling rather than an overlay. No
+        // stretched pseudo-element, so nothing can escape its row.
+        <div className="mt-3 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+          <div
+            className="hidden border-b border-stone-200 py-3 pl-5 pr-4 text-meta font-semibold uppercase text-stone-500 sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_9rem_5rem_1.25rem] sm:items-center sm:gap-4"
+            aria-hidden="true"
+          >
+            <span>Date</span>
+            <span>Seatings</span>
+            <span>Seats</span>
+            <span>Parties</span>
+            <span />
+          </div>
+
+          <ul className="divide-y divide-stone-100">
+            {rows.map((d) => {
+              const seats = occupancy(d.taken, d.capacity);
+              return (
+                <li key={d.id} className="flex items-stretch">
+                  <Link
+                    href={`/admin/dates/${d.date}`}
+                    aria-label={`Manage seatings for ${formatDateLong(d.date)}`}
+                    className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-4 py-4 pl-5 pr-2 transition-colors hover:bg-stone-50 sm:grid-cols-[minmax(0,1fr)_5rem_9rem_5rem_1.25rem] sm:gap-4 ${focusRing}`}
                   >
-                    <td className="px-5 py-4">
-                      <p className="text-body-sm font-medium text-stone-900">
+                    <span className="min-w-0">
+                      <span className="block text-body-sm font-medium text-stone-900">
                         {formatDateLong(d.date)}
-                      </p>
+                      </span>
                       {d.notes && (
-                        <p className="mt-0.5 text-meta text-stone-500">
+                        <span className="mt-0.5 block text-meta text-stone-500">
                           {d.notes}
-                        </p>
+                        </span>
                       )}
-                    </td>
-                    <td className="px-5 py-4 text-body-sm tabular-nums text-stone-700">
+                      <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
+                        {d.seatings === 0 ? (
+                          <span className="text-meta font-medium text-amber-700">
+                            No seatings yet
+                          </span>
+                        ) : (
+                          <>
+                            <span className={seats.cls}>{seats.label}</span>
+                            <span className="text-meta tabular-nums text-stone-500">
+                              {d.seatings}{" "}
+                              {d.seatings === 1 ? "seating" : "seatings"} ·{" "}
+                              {d.reservations}{" "}
+                              {d.reservations === 1 ? "party" : "parties"}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </span>
+
+                    <span className="hidden text-body-sm tabular-nums text-stone-700 sm:block">
                       {d.seatings === 0 ? (
                         <span className="text-meta font-medium text-amber-700">
-                          None yet
+                          None
                         </span>
                       ) : (
                         d.seatings
                       )}
-                    </td>
-                    <td className="px-5 py-4">
+                    </span>
+                    <span className="hidden sm:block">
                       {d.seatings === 0 ? (
-                        <span className="text-meta text-stone-500">
-                          &mdash;
-                        </span>
+                        <span className="text-meta text-stone-500">&mdash;</span>
                       ) : (
                         <span className={seats.cls}>{seats.label}</span>
                       )}
-                    </td>
-                    <td className="px-5 py-4 text-body-sm tabular-nums text-stone-700">
+                    </span>
+                    <span className="hidden text-body-sm tabular-nums text-stone-700 sm:block">
                       {d.reservations}
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        {/* Stretched link: clicking anywhere in the row opens it. */}
-                        <Link
-                          href={`/admin/dates/${d.date}`}
-                          aria-label={`Manage seatings for ${formatDateLong(
-                            d.date
-                          )}`}
-                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded text-meta font-medium text-emerald-700 after:absolute after:inset-0 after:content-[''] hover:underline ${focusRing}`}
-                        >
-                          Manage
-                          <ChevronRightIcon className="size-3.5" />
-                        </Link>
-                        {/* Raised above the stretched link so it stays clickable. */}
-                        <ActionForm
-                          action={deleteOpenDate}
-                          confirmMessage={`Close ${d.date}? Its seatings will be removed.`}
-                          className="relative z-10"
-                        >
-                          <input type="hidden" name="openDateId" value={d.id} />
-                          <button type="submit" className={dangerBtnCls}>
-                            Delete
-                          </button>
-                        </ActionForm>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </span>
+
+                    <ChevronRightIcon className="size-4 shrink-0 justify-self-end text-stone-500" />
+                  </Link>
+
+                  <ActionForm
+                    action={deleteOpenDate}
+                    confirmMessage={`Close ${d.date}? Its seatings will be removed.`}
+                    className="flex items-center pl-2 pr-5"
+                  >
+                    <input type="hidden" name="openDateId" value={d.id} />
+                    <button type="submit" className={dangerBtnCls}>
+                      Delete
+                    </button>
+                  </ActionForm>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </main>
