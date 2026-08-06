@@ -1,6 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getUpcomingOpenDates } from "@/lib/booking";
 import GuestFooter from "@/components/GuestFooter";
+import WelcomeTerms from "@/components/WelcomeTerms";
 import { formatDateLong, formatTime, isBookingClosed } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -11,12 +13,27 @@ export default async function HomePage() {
   return (
     <main className="animate-fade-up mx-auto max-w-3xl px-4 pb-20 pt-20 sm:pt-28">
       <header className="text-center">
-        <h1 className="text-balance font-serif italic text-display text-stone-900">
-          timpla
+        {/* The wordmark is artwork, so it carries the h1 through its alt text
+            rather than sitting beside a duplicate heading. Its own black field
+            is kept and given the card radius used elsewhere, so it reads as a
+            framed mark on the stone canvas rather than a stray screenshot.
+
+            The source is 4:5, so the square comes from a centred cover crop:
+            it trims 135px of empty black from the top and bottom of a 1350px
+            image, well clear of the lettering. */}
+        <h1 className="mx-auto w-48 sm:w-56">
+          <Image
+            src="/timpla-logo.webp"
+            alt="timpla"
+            width={1080}
+            height={1350}
+            priority
+            className="aspect-square w-full rounded-2xl object-cover object-center"
+          />
         </h1>
         <p className="mx-auto mt-6 max-w-md text-pretty text-body text-stone-600">
-          Managed by two Ateneo RENT Graduates. Twenty seats available for
-          reservation. Choose your date and hour.
+Every dish is seasoned by memory before it is seasoned by salt.
+
         </p>
       </header>
 
@@ -75,6 +92,8 @@ export default async function HomePage() {
       </section>
 
       <GuestFooter className="mt-20" />
+
+      <WelcomeTerms />
     </main>
   );
 }

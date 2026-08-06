@@ -3,23 +3,27 @@
 import { useEffect, useRef } from "react";
 import TermsContent from "@/components/TermsContent";
 import { XIcon } from "@/components/icons";
-import { primaryBtnCls, focusRing } from "@/lib/ui";
+import { focusRing } from "@/lib/ui";
 
 /**
- * Terms shown without leaving the booking page — navigating to /terms would
- * discard the guest's seat selection and half-filled form.
+ * Terms shown without leaving the page — on the booking page, navigating to
+ * /terms would discard the guest's seat selection and half-filled form.
  *
  * Built on the native <dialog> so focus trapping, Escape, background inertness
  * and focus restore come from the platform rather than being re-implemented.
+ *
+ * The footer is the caller's, because the two callers ask for different things:
+ * booking wants an agreement, the home page welcome wants a dismissal. Every
+ * exit route — the button, the X, Escape, the backdrop — arrives at `onClose`.
  */
 export default function TermsDialog({
   open,
   onClose,
-  onAgree,
+  footer,
 }: {
   open: boolean;
   onClose: () => void;
-  onAgree: () => void;
+  footer: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -77,15 +81,7 @@ export default function TermsDialog({
           <TermsContent />
         </div>
 
-        <div className="border-t border-stone-200 px-6 py-4">
-          <button
-            type="button"
-            onClick={onAgree}
-            className={`w-full ${primaryBtnCls}`}
-          >
-            I have read and agree
-          </button>
-        </div>
+        <div className="border-t border-stone-200 px-6 py-4">{footer}</div>
       </div>
     </dialog>
   );

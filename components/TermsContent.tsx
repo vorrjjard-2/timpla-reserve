@@ -1,4 +1,3 @@
-import { CheckIcon, XIcon } from "@/components/icons";
 import { focusRing } from "@/lib/ui";
 
 /**
@@ -44,14 +43,6 @@ function ExternalLink({
   );
 }
 
-const NOT_PERMITTED = [
-  "Sleeveless shirts (for men)",
-  "Rubber flip-flops",
-  "Crocs",
-  "Casual sandals",
-  "Slides",
-];
-
 export default function TermsContent() {
   return (
     <div className="space-y-8">
@@ -60,14 +51,18 @@ export default function TermsContent() {
       </Section>
 
       <Section title="Dinner Service">
-        <p>Available dates: Only from July 13 to July 22</p>
-        <p>Available daily from 7:00 PM to 11:00 PM</p>
+        <p>
+          Available dates: Only from Aug 12, Aug 14, Aug 16, Aug 18, Aug 20, Aug
+          22, Aug 24
+        </p>
+        <p>Available daily from 5:00 PM to 12:00 PM</p>
+        <p>Two seatings 5:00pm to 8:30pm, 8:30pm to 12:00pm</p>
       </Section>
 
       <Section title="Menu">
         <p>
           The current tasting menu is priced at{" "}
-          <span className="font-medium tabular-nums text-stone-900">₱3,500</span>{" "}
+          <span className="font-medium tabular-nums text-stone-900">₱4000</span>{" "}
           per person.
         </p>
         <p>
@@ -98,43 +93,6 @@ export default function TermsContent() {
           To maintain the dining experience, we kindly request guests to observe
           a smart casual, elegant casual, or business attire dress code.
         </p>
-
-        <div className="grid gap-5 pt-2 sm:grid-cols-2">
-          <div>
-            {/* Each list is labelled in words, so the icons reinforce rather
-                than being the only signal. */}
-            <h4 className="text-label font-semibold text-stone-900">
-              Permitted
-            </h4>
-            <ul className="mt-2 space-y-1.5">
-              <li className="flex items-start gap-2 text-body-sm text-stone-700">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-700" />
-                Leather sandals
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-label font-semibold text-stone-900">
-              Not permitted
-            </h4>
-            <ul className="mt-2 space-y-1.5">
-              {NOT_PERMITTED.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2 text-body-sm text-stone-700"
-                >
-                  <XIcon className="mt-0.5 size-4 shrink-0 text-red-700" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <p className="pt-2">
-          Guests who do not comply with the dress code may be respectfully
-          declined entry.
-        </p>
       </Section>
 
       <Section title="Parking">
@@ -154,21 +112,6 @@ export default function TermsContent() {
           seated alongside other guests. We appreciate your understanding and
           cooperation, as this shared dining experience is an integral part of
           the Timpla experience.
-        </p>
-      </Section>
-
-      <Section title="Reservations &amp; Payment">
-        <p>
-          A{" "}
-          <span className="font-medium text-stone-900">
-            50% non-refundable down payment
-          </span>{" "}
-          is required to confirm your reservation. Payment may be made via BDO
-          Bank Transfer or GCash.
-        </p>
-        <p>
-          The remaining balance may be settled on the day of your reservation
-          using cash, credit/debit card, or GCash.
         </p>
       </Section>
     </div>

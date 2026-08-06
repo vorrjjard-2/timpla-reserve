@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import SeatMap from "@/components/SeatMap";
 import TermsDialog from "@/components/TermsDialog";
 import { createReservation } from "@/app/book/actions";
-import { inputCls, ctaBtnCls, focusRing } from "@/lib/ui";
+import { inputCls, ctaBtnCls, primaryBtnCls, focusRing } from "@/lib/ui";
 import { isValidContact, CONTACT_ERROR } from "@/lib/contact";
 import type { SeatMapTable } from "@/lib/booking";
 
@@ -221,10 +221,18 @@ export default function BookingClient({ slotId, tables }: Props) {
         <TermsDialog
           open={termsOpen}
           onClose={() => setTermsOpen(false)}
-          onAgree={() => {
-            setAgreed(true);
-            setTermsOpen(false);
-          }}
+          footer={
+            <button
+              type="button"
+              onClick={() => {
+                setAgreed(true);
+                setTermsOpen(false);
+              }}
+              className={`w-full ${primaryBtnCls}`}
+            >
+              I have read and agree
+            </button>
+          }
         />
       </form>
     </div>
