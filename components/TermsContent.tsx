@@ -56,8 +56,8 @@ export default function TermsContent() {
           Available dates: Only from Aug 12, Aug 14, Aug 16, Aug 18, Aug 20, Aug
           22, Aug 24
         </p>
-        <p>Available daily from 5:00 PM to 12:00 PM</p>
-        <p>Two seatings 5:00pm to 8:30pm, 8:30pm to 12:00pm</p>
+        <p>Available daily from 5:00 PM to 12:00 AM</p>
+        <p>Two seatings 5:00pm to 8:30pm, 8:30pm to 12:00am</p>
       </Section>
 
       <Section title="Menu">
