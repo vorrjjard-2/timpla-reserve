@@ -8,7 +8,7 @@ import { focusRing } from "@/lib/ui";
 export const metadata: Metadata = {
   title: "Terms & Conditions — timpla",
   description:
-    "Location, dinner service, menu, contact details, dress code, parking and seating terms for dining at timpla.",
+    "Location, dinner service, menu, how to pay and confirm your reservation, contact details, dress code, parking and seating terms for dining at timpla.",
 };
 
 export default function TermsPage() {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDateLong, formatTime, formatInstant } from "@/lib/time";
 import GuestFooter from "@/components/GuestFooter";
+import PaymentPrompt from "@/components/PaymentPrompt";
 import { ChevronLeftIcon } from "@/components/icons";
 import { focusRing } from "@/lib/ui";
 
@@ -41,6 +42,11 @@ export default async function ConfirmationPage({
 
   return (
     <main className="animate-fade-up mx-auto w-full max-w-sm px-4 py-12">
+      {/* Kept out of the receipt on purpose: the receipt is a finished record
+          the guest presents at the door, and folding an outstanding to-do into
+          it made a settled document argue with itself. */}
+      {!cancelled && <PaymentPrompt code={reservation.code} />}
+
       <article className="receipt-paper bg-white px-7 py-8 shadow-sm">
         {/* Masthead */}
         <header className="text-center">
@@ -54,12 +60,14 @@ export default async function ConfirmationPage({
 
         <Rule />
 
+        {/* Not "confirmed": nothing is confirmed until the down payment lands.
+            Amber is the palette's "worth noticing, not a problem". */}
         <p
           className={`text-center text-badge font-semibold uppercase ${
-            cancelled ? "text-stone-500" : "text-emerald-800"
+            cancelled ? "text-stone-500" : "text-amber-700"
           }`}
         >
-          {cancelled ? "Reservation cancelled" : "Reservation confirmed"}
+          {cancelled ? "Reservation cancelled" : "Awaiting down payment"}
         </p>
 
         <Rule />
@@ -134,8 +142,7 @@ export default async function ConfirmationPage({
                 Please present this on arrival.
               </p>
               <p className="mt-1">
-                A 50% non-refundable deposit confirms your booking &mdash; see
-                the{" "}
+                Down payments are non-refundable &mdash; see the{" "}
                 <Link
                   href="/terms"
                   className={`rounded text-emerald-700 underline underline-offset-2 ${focusRing}`}

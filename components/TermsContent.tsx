@@ -1,3 +1,4 @@
+import PaymentInstructions from "@/components/PaymentInstructions";
 import { focusRing } from "@/lib/ui";
 
 /**
@@ -71,10 +72,18 @@ export default function TermsContent() {
         </p>
       </Section>
 
+      <Section title="Reservations &amp; Payment">
+        <p>
+          A seat is reserved, not yet confirmed, until we have both your down
+          payment and your text confirmation. Down payments are non-refundable.
+        </p>
+        <PaymentInstructions />
+      </Section>
+
       <Section title="Contact Information">
         <p>For reservations and inquiries, you may reach us through:</p>
         <p>
-          Phone / Viber / WhatsApp:{" "}
+          Phone / SMS / Viber:{" "}
           <a
             href="tel:+639154984349"
             className={`rounded font-medium tabular-nums text-emerald-700 underline underline-offset-2 hover:text-emerald-800 ${focusRing}`}

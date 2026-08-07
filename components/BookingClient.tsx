@@ -193,9 +193,14 @@ export default function BookingClient({ slotId, tables }: Props) {
             >
               Terms &amp; Conditions
             </button>
-            , including the 50% non-refundable deposit.
+            , including the payment terms.
           </label>
         </div>
+
+        <p className="mt-3 text-meta text-stone-500">
+          Seats are confirmed once we receive your down payment and your text
+          confirmation. Instructions come next, with your booking code.
+        </p>
 
         {error && (
           <p
